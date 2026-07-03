@@ -2288,7 +2288,25 @@ renderQuote();
 applyRole();
 if(SESSION&&SESSION.role){routeToRole();updateBizPill();}
 else{setMode("biz");openLogin();}
+
+// 跨分頁自動同步：同一台瀏覽器的其他分頁改了資料，這個分頁自動更新
+window.addEventListener("storage",function(e){
+  if(e.key===LS_KEY){
+    try{const raw=localStorage.getItem(LS_KEY);if(!raw)return;DB=JSON.parse(raw);}catch(_){return;}
+    populateCarSelect();
+    try{renderCatalog();renderQuote();}catch(_){}
+    if(curMode==="admin"&&unlocked)renderAdmin();
+    else if(curMode==="buyer"&&buyerUnlocked)renderBuyer();
+    else if(curMode==="tech"&&techUnlocked)renderTech();
+    else if(curMode==="acct"&&acctUnlocked)renderAcct();
+    else if(curMode==="cashier"&&cashierUnlocked)renderCashier();
+  }else if(e.key===SESS_KEY){
+    try{const raw=localStorage.getItem(SESS_KEY);if(!raw)return;SESSION=JSON.parse(raw);}catch(_){return;}
+    try{refreshRecViews();}catch(_){}
+    if(curMode==="acct"&&acctUnlocked)renderAcct();
+    else if(curMode==="tech"&&techUnlocked)renderTech();
+  }
+});
 </script>
 </body>
 </html>
-
